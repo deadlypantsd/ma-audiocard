@@ -10,6 +10,10 @@
   "issue_tracker": "https://github.com/deadlypantsd/ma-audiocard/issues",
   "requirements": [],
   "dependencies": [],
+  "after_dependencies": [
+    "http",
+    "lovelace"
+  ],
   "codeowners": [
     "@deadlypantsd"
   ]
