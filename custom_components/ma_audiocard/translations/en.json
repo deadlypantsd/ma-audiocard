@@ -26,6 +26,18 @@
     }
   },
   "options": {
+    "step": {
+      "init": {
+        "title": "Music Assistant Audio Card Options",
+        "description": "Choose which Music Assistant providers are available in the audio card.",
+        "data": {
+          "enabled_providers": "Enabled providers"
+        },
+        "data_description": {
+          "enabled_providers": "Select the Music Assistant providers to display in the audio card."
+        }
+      }
+    },
     "abort": {
       "cannot_connect": "Unable to retrieve providers from Music Assistant."
     }
