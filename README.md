@@ -78,3 +78,39 @@ Music Assistant Audio Card currently supports one Music Assistant server per Hom
 Open **Settings → Devices & services → Music Assistant Audio Card → Configure** to choose which Music Assistant providers are shown by the card.
 
 Provider availability is discovered directly from your Music Assistant server.
+
+## Usage
+
+The integration automatically registers the frontend resource when Home Assistant is using Lovelace storage mode.
+
+Add the card to a dashboard using:
+
+```yaml
+type: custom:ma-audiocard
+entity: media_player.your_music_assistant_player
+```
+
+Replace `media_player.your_music_assistant_player` with the Music Assistant player you want the card to control.
+
+### Example
+
+```yaml
+type: custom:ma-audiocard
+entity: media_player.living_room
+```
+
+Tapping the audio controls opens the Music Assistant browser, where media can be selected from the providers enabled in the integration's configuration.
+
+### YAML-mode Lovelace resources
+
+If Home Assistant is configured to manage Lovelace resources in YAML mode, the frontend resource cannot be registered automatically.
+
+Add the Music Assistant Audio Card JavaScript module to your Lovelace resources manually using:
+
+```yaml
+resources:
+  - url: /ma_audiocard/frontend/ma-audiocard.js
+    type: module
+```
+
+Restart Home Assistant and refresh the browser after adding the resource.
