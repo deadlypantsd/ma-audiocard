@@ -17,3 +17,19 @@ Music Assistant Audio Card provides a dashboard-friendly media player and audio 
 - Configurable provider visibility
 - Automatic Lovelace resource registration
 - Responsive Home Assistant dashboard card
+
+## Requirements
+
+### Required
+
+- [Home Assistant](https://www.home-assistant.io/)
+- [Music Assistant](https://www.music-assistant.io/)
+- [Browser Mod](https://github.com/thomasloven/hass-browser_mod)
+
+Browser Mod is required for the audio browser popup and speaker conflict dialogs.
+
+### Recommended
+
+- Browser Mod Popup Idle Timeout
+
+Browser Mod Popup Idle Timeout automatically closes an inactive audio popup after a configurable period. The audio card remains fully functional without it; if it is not installed, automatic popup timeout is simply disabled.
