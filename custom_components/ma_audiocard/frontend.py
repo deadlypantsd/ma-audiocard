@@ -1,8 +1,8 @@
 """Frontend registration for Music Assistant Audio Card."""
-import logging
-_LOGGER = logging.getLogger(__name__)
 
 from __future__ import annotations
+
+import logging
 
 from homeassistant.components.lovelace.const import (
     LOVELACE_DATA,
@@ -14,8 +14,10 @@ from homeassistant.components.lovelace.resources import (
 from homeassistant.core import HomeAssistant
 
 
-RESOURCE_URL = "/ma_audiocard/frontend/ma-audiocard.js"
+_LOGGER = logging.getLogger(__name__)
 
+
+RESOURCE_URL = "/ma_audiocard/frontend/ma-audiocard.js"
 
 async def async_register_lovelace_resource(
     hass: HomeAssistant,
