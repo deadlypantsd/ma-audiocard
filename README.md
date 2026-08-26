@@ -33,3 +33,48 @@ Browser Mod is required for the audio browser popup and speaker conflict dialogs
 - Browser Mod Popup Idle Timeout
 
 Browser Mod Popup Idle Timeout automatically closes an inactive audio popup after a configurable period. The audio card remains fully functional without it; if it is not installed, automatic popup timeout is simply disabled.
+
+## Installation
+
+### HACS
+
+Until Music Assistant Audio Card is available in the default HACS repository list, it can be installed as a custom repository.
+
+1. Open HACS in Home Assistant.
+2. Open the menu and select **Custom repositories**.
+3. Add this repository:
+   `https://github.com/deadlypantsd/ma-audiocard`
+4. Select **Integration** as the repository type.
+5. Install **Music Assistant Audio Card**.
+6. Restart Home Assistant.
+
+### Manual installation
+
+Copy:
+
+`custom_components/ma_audiocard`
+
+from this repository into:
+
+`/config/custom_components/ma_audiocard`
+
+Restart Home Assistant after copying the files.
+
+### Configure the integration
+
+After installation:
+
+1. Open **Settings → Devices & services**.
+2. Select **Add Integration**.
+3. Search for **Music Assistant Audio Card**.
+4. Enter the URL of your Music Assistant server.
+5. Enter a valid Music Assistant authorization token.
+6. Complete setup.
+
+Music Assistant Audio Card currently supports one Music Assistant server per Home Assistant installation.
+
+### Select music providers
+
+Open **Settings → Devices & services → Music Assistant Audio Card → Configure** to choose which Music Assistant providers are shown by the card.
+
+Provider availability is discovered directly from your Music Assistant server.
