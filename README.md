@@ -114,3 +114,23 @@ resources:
 ```
 
 Restart Home Assistant and refresh the browser after adding the resource.
+
+## Browser Mod
+
+Music Assistant Audio Card uses Browser Mod for its audio browser popup and speaker conflict dialogs.
+
+Browser Mod must be installed and configured before using the popup controls. If Browser Mod is unavailable, the card will log an error to the browser console rather than attempting to open the popup.
+
+### Popup idle timeout
+
+Automatic popup closing is provided by the optional **Browser Mod Popup Idle Timeout** custom card.
+
+When installed, the Music Assistant audio popup automatically closes after 15 seconds without interaction.
+
+If Browser Mod Popup Idle Timeout is not installed:
+
+- Music Assistant Audio Card continues to function normally.
+- The audio popup remains open until it is closed manually.
+- A warning is written to the browser console once per page load.
+
+No additional Music Assistant Audio Card configuration is required to enable the timeout. If the optional card is detected, it is used automatically.
