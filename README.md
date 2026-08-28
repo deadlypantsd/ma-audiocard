@@ -29,6 +29,17 @@ Music Assistant Audio Card provides a dashboard-friendly media player and audio 
 
 Browser Mod is required for the audio browser popup and speaker conflict dialogs.
 
+### Tested music providers
+
+Music Assistant Audio Card is designed to work with Music Assistant music providers generally, but provider behavior may vary.
+
+Currently tested providers:
+
+- TIDAL
+- SiriusXM
+
+Other Music Assistant providers may work but have not yet been verified.
+
 ### Recommended
 
 - Browser Mod Popup Idle Timeout
