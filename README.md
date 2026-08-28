@@ -11,6 +11,7 @@ Music Assistant Audio Card provides a dashboard-friendly media player and audio 
 - Radio/station browsing for supported providers
 - Favorite media browsing
 - Play and Don't Stop the Music controls
+- Optional automatic cleanup of idle Music Assistant queues
 - Speaker selection and grouping
 - Conflict confirmation before taking over an active speaker
 - Secure artwork proxying through Home Assistant
@@ -73,11 +74,33 @@ After installation:
 
 Music Assistant Audio Card currently supports one Music Assistant server per Home Assistant installation.
 
-### Select music providers
+### Configure options
 
-Open **Settings → Devices & services → Music Assistant Audio Card → Configure** to choose which Music Assistant providers are shown by the card.
+Open **Settings → Devices & services → Music Assistant Audio Card → Configure** to configure the card.
+
+#### Music providers
+
+Choose which Music Assistant providers are shown by the card.
 
 Provider availability is discovered directly from your Music Assistant server.
+
+#### Idle queue timeout
+
+Optionally clear a Music Assistant player's queue after it has remained idle for a configured amount of time.
+
+Available timeout settings are:
+
+- Disabled (default)
+- 1 minute
+- 5 minutes
+- 10 minutes
+- 15 minutes
+- 30 minutes
+- 1 hour
+- 2 hours
+- 4 hours
+
+If playback resumes before the timeout expires, the pending queue cleanup is cancelled.
 
 ## Usage
 
