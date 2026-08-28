@@ -29,12 +29,14 @@
     "step": {
       "init": {
         "title": "Music Assistant Audio Card Options",
-        "description": "Choose which Music Assistant providers are available in the audio card.",
+        "description": "Choose which Music Assistant providers are available in the audio card and configure automatic queue cleanup.",
         "data": {
-          "enabled_providers": "Enabled providers"
+          "enabled_providers": "Enabled providers",
+          "idle_timeout_minutes": "Idle queue timeout"
         },
         "data_description": {
-          "enabled_providers": "Select the Music Assistant providers to display in the audio card."
+          "enabled_providers": "Select the Music Assistant providers to display in the audio card.",
+          "idle_timeout_minutes": "How long a player may remain idle before Music Assistant Audio Card clears its queue. Disabled leaves idle queues untouched."
         }
       }
     },

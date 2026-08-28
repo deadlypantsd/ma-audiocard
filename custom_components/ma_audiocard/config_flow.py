@@ -17,9 +17,11 @@ from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from .api import MusicAssistantApiClient
 from .const import (
     CONF_ENABLED_PROVIDERS,
+    CONF_IDLE_TIMEOUT_MINUTES,
     CONF_TOKEN,
     CONF_URL,
     DEFAULT_EXCLUDED_PROVIDER_DOMAINS,
+    DEFAULT_IDLE_TIMEOUT_MINUTES,
     DEFAULT_NAME,
     DOMAIN,
 )
@@ -225,8 +227,6 @@ class MusicAssistantAudioCardOptionsFlow(
             return self.async_abort(
                 reason="cannot_connect"
             )
-            
-            providers = []
 
         provider_options: dict[str, str] = {}
 
@@ -263,6 +263,12 @@ class MusicAssistantAudioCardOptionsFlow(
                             CONF_ENABLED_PROVIDERS,
                             [],
                         ),
+
+                    CONF_IDLE_TIMEOUT_MINUTES:
+                        user_input.get(
+                            CONF_IDLE_TIMEOUT_MINUTES,
+                            DEFAULT_IDLE_TIMEOUT_MINUTES,
+                        ),
                 },
             )
 
@@ -291,6 +297,25 @@ class MusicAssistantAudioCardOptionsFlow(
                 )
             ]
 
+        idle_timeout = (
+            self._config_entry.options.get(
+                CONF_IDLE_TIMEOUT_MINUTES,
+                DEFAULT_IDLE_TIMEOUT_MINUTES,
+            )
+        )
+
+        timeout_options = {
+            0: "Disabled",
+            1: "1 minute",
+            5: "5 minutes",
+            10: "10 minutes",
+            15: "15 minutes",
+            30: "30 minutes",
+            60: "1 hour",
+            120: "2 hours",
+            240: "4 hours",
+        }
+
         schema = vol.Schema(
             {
                 vol.Optional(
@@ -298,6 +323,12 @@ class MusicAssistantAudioCardOptionsFlow(
                     default=configured,
                 ): cv.multi_select(
                     provider_options
+                ),
+                vol.Optional(
+                    CONF_IDLE_TIMEOUT_MINUTES,
+                    default=idle_timeout,
+                ): vol.In(
+                    timeout_options
                 ),
             }
         )

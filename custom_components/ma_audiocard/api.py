@@ -97,7 +97,6 @@ class MusicAssistantApiClient:
             "music/tracks/library_items",
             {
                 "provider": provider,
-                "favorite": True,
                 "limit": 500,
                 "offset": 0,
                 "order_by": "sort_name",
@@ -192,7 +191,7 @@ class MusicAssistantApiClient:
                 "autoplay_enabled": enabled,
             },
         )
-        
+
     async def async_get_image(
         self,
         proxy_id: str,
