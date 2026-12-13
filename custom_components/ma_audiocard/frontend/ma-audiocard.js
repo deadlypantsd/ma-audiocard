@@ -156,9 +156,7 @@ class MusicAssistantAudioControl extends HTMLElement {
             "left right";
           gap: 1vw;
           width: 100%;
-          height: calc(100vh - 132px);
-          height: calc(100dvh - 132px);
-          height: min(calc(100dvh - 92px), calc(var(--popup-max-height, 100dvh) - 92px));
+          height: calc(100vh - 68px);
           min-width: 0;
           min-height: 0;
         }
