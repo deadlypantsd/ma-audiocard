@@ -780,7 +780,7 @@ class MusicAssistantAudioControl extends HTMLElement {
           button.textContent = "Stations";
           button.disabled = false;
         } else if (category === "playlists") {
-          button.textContent = "Playlists";
+          button.textContent = "Xtras";
           button.disabled = false;
         } else {
           button.textContent = "";
