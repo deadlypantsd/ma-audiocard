@@ -156,7 +156,9 @@ class MusicAssistantAudioControl extends HTMLElement {
             "left right";
           gap: 1vw;
           width: 100%;
-          height: calc(100vh - 68px);
+          height: calc(100vh - 132px);
+          height: calc(100dvh - 132px);
+          height: min(calc(100dvh - 92px), calc(var(--popup-max-height, 100dvh) - 92px));
           min-width: 0;
           min-height: 0;
         }
@@ -265,6 +267,7 @@ class MusicAssistantAudioControl extends HTMLElement {
           overflow-x: hidden;
           min-height: 0;
           scrollbar-width: thin;
+          overscroll-behavior-y: contain;
         }
         /*********************************************************************
          * SPEAKER ROW
@@ -404,9 +407,7 @@ class MusicAssistantAudioControl extends HTMLElement {
          * CATEGORY BAR
          *********************************************************************/
         .category-bar {
-          display: grid;
-          grid-template-columns:
-            repeat(4, 1fr);
+          display: flex;
           width: 100%;
           overflow: hidden;
           border:
@@ -417,6 +418,8 @@ class MusicAssistantAudioControl extends HTMLElement {
             rgba(255,255,255,0.015);
         }
         .category-button {
+          flex: 1 1 0;
+          min-width: 0;
           height: 5vw;
           padding: 0;
           border: none;
@@ -427,6 +430,9 @@ class MusicAssistantAudioControl extends HTMLElement {
           color:
             rgba(255,255,255,0.72);
           cursor: pointer;
+        }
+        .category-button:disabled {
+          display: none;
         }
         .category-button.selected {
           background:
@@ -448,6 +454,7 @@ class MusicAssistantAudioControl extends HTMLElement {
           overflow-x: hidden;
           border-radius: 0;
           scrollbar-width: thin;
+          overscroll-behavior-y: contain;
         }
         .media-placeholder {
           padding: 1vw;
