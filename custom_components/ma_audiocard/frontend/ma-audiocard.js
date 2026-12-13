@@ -779,6 +779,9 @@ class MusicAssistantAudioControl extends HTMLElement {
         if (category === "tracks") {
           button.textContent = "Stations";
           button.disabled = false;
+        } else if (category === "playlists") {
+          button.textContent = "Playlists";
+          button.disabled = false;
         } else {
           button.textContent = "";
           button.disabled = true;
@@ -1351,7 +1354,7 @@ class MusicAssistantAudioControl extends HTMLElement {
       const provider = this._getSelectedProvider();
 
       if (provider?.domain === "siriusxm") {
-        this._selectedCategory = "tracks";
+        this._selectedCategory = savedCategory === "playlists" ? "playlists" : "tracks";
       } else if (
         ["tracks", "artists", "albums", "playlists"].includes(savedCategory)
       ) {
@@ -1430,7 +1433,8 @@ class MusicAssistantAudioControl extends HTMLElement {
     this._selectedProviderIndex =
       (this._selectedProviderIndex - 1 + this._providers.length) %
       this._providers.length;
-    if (this._getSelectedProvider()?.domain === "siriusxm") {
+    if (this._getSelectedProvider()?.domain === "siriusxm" &&
+        !["tracks", "playlists"].includes(this._selectedCategory)) {
       this._selectedCategory = "tracks";
     }
     this._resetMediaForProvider();
@@ -1445,7 +1449,8 @@ class MusicAssistantAudioControl extends HTMLElement {
     }
     this._selectedProviderIndex =
       (this._selectedProviderIndex + 1) % this._providers.length;
-    if (this._getSelectedProvider()?.domain === "siriusxm") {
+    if (this._getSelectedProvider()?.domain === "siriusxm" &&
+        !["tracks", "playlists"].includes(this._selectedCategory)) {
       this._selectedCategory = "tracks";
     }
     this._resetMediaForProvider();
