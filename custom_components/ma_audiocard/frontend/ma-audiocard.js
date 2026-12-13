@@ -29,6 +29,9 @@ class MusicAssistantAudioControl extends HTMLElement {
     this._renderedCategory = null;
     this._rendered = false;
     this._artworkUrlCache = new Map();
+    this._speakerStates = new Map();
+    this._speakerRefreshPending = false;
+    this._speakerRefreshAt = 0;
   }
   /***************************************************************************
    * CONFIG
@@ -756,6 +759,7 @@ class MusicAssistantAudioControl extends HTMLElement {
     this._loadProviders();
     this._updateProviderDisplay();
     this._updateCategories();
+    this._refreshSpeakerStates();
     this._updateSpeakers();
     this._updatePlayButton();
     this._updateMedia();
@@ -801,11 +805,45 @@ class MusicAssistantAudioControl extends HTMLElement {
   /***************************************************************************
    * MUSIC ASSISTANT PLAYERS
    ***************************************************************************/
+  connectedCallback() {
+    this._speakerRefreshAt = 0;
+    this._refreshSpeakerStates();
+    this._speakerRefreshTimer = setInterval(() => this._refreshSpeakerStates(), 15000);
+  }
+  disconnectedCallback() {
+    clearInterval(this._speakerRefreshTimer);
+  }
+  async _refreshSpeakerStates() {
+    if (!this.isConnected || !this._hass || this._speakerRefreshPending ||
+        Date.now() - this._speakerRefreshAt < 15000) return;
+    this._speakerRefreshPending = true;
+    this._speakerRefreshAt = Date.now();
+    try {
+      const states = await this._hass.connection.sendMessagePromise({ type: "get_states" });
+      if (!Array.isArray(states)) return;
+      this._speakerStates = new Map(states.filter(state =>
+        state.entity_id.startsWith("media_player.")
+      ).map(state => [state.entity_id, state]));
+      if (this.isConnected) this._updateSpeakers();
+    } catch (error) {
+      console.warn("[ma-audiocard] Unable to refresh speaker states:", error);
+    } finally {
+      this._speakerRefreshPending = false;
+    }
+  }
   _getMusicAssistantPlayers() {
     if (!this._hass) {
       return [];
     }
-    return Object.entries(this._hass.states)
+    const states = new Map(this._speakerStates);
+    for (const [id, state] of Object.entries(this._hass.states)) {
+      if (!id.startsWith("media_player.")) continue;
+      const previous = states.get(id);
+      if (!previous || (state.last_updated || "") >= (previous.last_updated || "")) {
+        states.set(id, state);
+      }
+    }
+    return Array.from(states.entries())
       .filter(([entityId, stateObj]) => {
         if (!entityId.startsWith("media_player.")) {
           return false;
@@ -1121,7 +1159,7 @@ class MusicAssistantAudioControl extends HTMLElement {
     }
     const ids = players.map((player) => player.entityId);
     const allSelected =
-      ids.length > 0 && ids.every((entityId) => group.members.has(entityId));
+      ids.length > 1 && ids.every((entityId) => group.members.has(entityId));
     toggle.checked = allSelected;
   }
   async _toggleEverywhere(shouldJoin) {
@@ -2513,6 +2551,9 @@ class MusicAssistantAudioCard extends HTMLElement {
       ? this._hass.hassUrl(attr.entity_picture)
       : "";
     const playing = entity.state === "playing";
+    const signature = JSON.stringify([this.config.entity, title, artist, album, volume, artwork, playing]);
+    if (this._cardSignature === signature && this.shadowRoot.querySelector(".player")) return;
+    this._cardSignature = signature;
     this.shadowRoot.innerHTML = `
       <style>
         :host {
@@ -2617,9 +2658,7 @@ class MusicAssistantAudioCard extends HTMLElement {
         /* ============================================================
          * TRANSPORT
          *
-         * Padding around this area creates a protected touch zone.
-         * Clicking anywhere inside the protected zone does NOT open
-         * the Audio popup.
+         * Only actual transport buttons intercept popup taps.
          * ============================================================ */
         .transport-wrap {
           min-height: 0;
@@ -2877,14 +2916,14 @@ class MusicAssistantAudioCard extends HTMLElement {
     const root = this.shadowRoot;
     /*
      * Open the Audio popup anywhere on the player side,
-     * except inside the protected transport area.
+     * except on the actual transport buttons.
      *
      * The Volume area is a sibling of .player, so it never
      * reaches this listener.
      */
     root.querySelector(".player")?.addEventListener("click", (event) => {
       const target = event.target;
-      if (target instanceof Element && target.closest(".transport-wrap")) {
+      if (target instanceof Element && target.closest(".transport-button")) {
         return;
       }
       this._openAudioPopup();
