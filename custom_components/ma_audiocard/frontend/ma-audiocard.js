@@ -918,6 +918,7 @@ class MusicAssistantAudioControl extends HTMLElement {
     }
     const players = this._getMusicAssistantPlayers();
     if (players.length === 0) {
+      this._speakerSignature = null;
       list.innerHTML = `
         <div class="speaker-placeholder">
           No Music Assistant speakers found
@@ -928,99 +929,84 @@ class MusicAssistantAudioControl extends HTMLElement {
     const group = this._getCurrentGroup(players);
     const localId = this._config.player;
     const localIsChild = group.leaderId !== localId;
-    list.innerHTML = "";
-    players.forEach((player) => {
-      const entityId = player.entityId;
-      const attrs = player.stateObj.attributes || {};
-      const name = attrs.friendly_name || entityId;
-      const isLocal = entityId === localId;
-      const isLeader = entityId === group.leaderId;
-      const isMember = group.members.has(entityId);
-      /*********************************************************************
-       * ROW
-       *********************************************************************/
-      const row = document.createElement("div");
-      row.className = "speaker-row";
-      /*********************************************************************
-       * ICON
-       *********************************************************************/
-      const icon = document.createElement("div");
-      icon.className = "speaker-row-icon";
-      icon.innerHTML = this._speakerSvg();
-      /*********************************************************************
-       * TEXT
-       *********************************************************************/
-      const text = document.createElement("div");
-      text.className = "speaker-row-text";
-      const nameEl = document.createElement("div");
-      nameEl.className = "speaker-row-name";
-      nameEl.textContent = name;
-      text.appendChild(nameEl);
-      if (isLocal) {
-        const secondary = document.createElement("div");
-        secondary.className = "speaker-row-secondary";
-        secondary.textContent = "(This Speaker)";
-        text.appendChild(secondary);
+    const signature = JSON.stringify([
+      localId, group.leaderId,
+      players.map(({ entityId, stateObj }) => [
+        entityId, stateObj.attributes?.friendly_name || entityId,
+      ]),
+    ]);
+    if (this._speakerSignature !== signature ||
+        this._speakerList !== list) {
+      this._speakerSignature = signature;
+      this._speakerList = list;
+      this._speakerControls = new Map();
+      list.innerHTML = "";
+      for (const player of players) {
+        const entityId = player.entityId;
+        const isLocal = entityId === localId;
+        const row = document.createElement("div");
+        row.className = "speaker-row";
+        const icon = document.createElement("div");
+        icon.className = "speaker-row-icon";
+        icon.innerHTML = this._speakerSvg();
+        const text = document.createElement("div");
+        text.className = "speaker-row-text";
+        const name = document.createElement("div");
+        name.className = "speaker-row-name";
+        name.textContent = player.stateObj.attributes?.friendly_name || entityId;
+        text.appendChild(name);
+        if (isLocal) {
+          const secondary = document.createElement("div");
+          secondary.className = "speaker-row-secondary";
+          secondary.textContent = "(This Speaker)";
+          text.appendChild(secondary);
+        }
+        const control = document.createElement("div");
+        control.className = "speaker-row-control";
+        row.append(icon, text, control);
+        list.appendChild(row);
+        if (!isLocal || localIsChild) {
+          this._speakerControls.set(entityId, { control, toggle: null });
+        }
       }
-      /*********************************************************************
-       * CONTROL
-       *
-       * RULE:
-       *
-       * - Every OTHER speaker always keeps a toggle.
-       * - Local speaker gets a toggle only when it is a child and therefore
-       *   needs a way to escape another speaker's group.
-       *********************************************************************/
-      const control = document.createElement("div");
-      control.className = "speaker-row-control";
-      const showToggle = !isLocal || localIsChild;
-      if (showToggle) {
-        const toggle = document.createElement("ha-switch");
-        /*
-         * Non-local speaker:
-         * ON if it belongs to current group.
-         *
-         * Local child:
-         * ON because it currently belongs to somebody else's group.
-         */
-        toggle.checked = isLocal ? localIsChild : isMember;
-        toggle.addEventListener("change", (event) => {
-          const checked = event.currentTarget.checked;
-          /*
-           * LOCAL CHILD ESCAPE
-           */
-          if (isLocal && localIsChild) {
-            if (!checked) {
-              this._leaveCurrentGroup(localId);
-            }
-            return;
-          }
-          /*
-           * SPECIAL CASE:
-           *
-           * If local is a child and this row represents the current
-           * leader, turning the leader row OFF means:
-           *
-           * "disconnect This Speaker from that group"
-           *
-           * We do NOT unjoin the leader itself.
-           */
-          if (localIsChild && isLeader && !checked) {
-            this._leaveCurrentGroup(localId);
-            return;
-          }
-          /*
-           * NORMAL CANDIDATE SPEAKER
-           */
-          this._toggleSpeaker(entityId, checked, group.leaderId);
+    }
+    if (!customElements.get("ha-switch")) {
+      if (!this._speakerSwitchPending) {
+        this._speakerSwitchPending = true;
+        customElements.whenDefined("ha-switch").then(() => {
+          this._speakerSwitchPending = false;
+          this._updateSpeakers();
         });
-        control.appendChild(toggle);
       }
-      row.appendChild(icon);
-      row.appendChild(text);
-      row.appendChild(control);
-      list.appendChild(row);
-    });
+      return;
+    }
+    for (const [entityId, entry] of this._speakerControls) {
+      try {
+        if (!entry.toggle) {
+          const toggle = document.createElement("ha-switch");
+          entry.control.appendChild(toggle);
+          entry.toggle = toggle;
+          toggle.addEventListener("change", (event) => {
+            const checked = event.currentTarget.checked;
+            const current = this._getCurrentGroup(this._getMusicAssistantPlayers());
+            const localIsChild = current.leaderId !== this._config.player;
+            if (localIsChild && entityId === this._config.player) {
+              if (!checked) this._leaveCurrentGroup(entityId);
+              return;
+            }
+            if (localIsChild && entityId === current.leaderId && !checked) {
+              this._leaveCurrentGroup(this._config.player);
+              return;
+            }
+            this._toggleSpeaker(entityId, checked, current.leaderId);
+          });
+        }
+        const checked = entityId === localId ? localIsChild : group.members.has(entityId);
+        if (entry.toggle.checked !== checked) entry.toggle.checked = checked;
+      } catch (error) {
+        console.error("[ma-audiocard] Speaker switch update failed:", entityId, error);
+      }
+    }
     this._updateEverywhere(players, group);
   }
   /***************************************************************************
